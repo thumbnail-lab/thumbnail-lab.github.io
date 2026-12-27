@@ -140,7 +140,7 @@
     const cards = [
       { c: v.actual, tag: 'Creator’s thumbnail', sub: 'What viewers saw on YouTube' },
       { c: v.yt, tag: 'YouTube’s default (middle frame)', sub: 'Suggested by YouTube’s thumbnail generator' },
-      { c: best, tag: (PRESET_M(w) && (v.near || {})[PRESET_M(w)]) ? `★ Recommended for ${goalName()} (within ${v.near[PRESET_M(w)].pct}% of the top frame)` : `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
+      { c: best, tag: (PRESET_M(w) && (v.near || {})[PRESET_M(w)]) ? `★ Recommended for ${goalName()}` : `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
     ];
     const el = $('#verdict'); el.style.setProperty('--n', cards.length); el.innerHTML = '';
     cards.forEach(({ c, tag, sub, best: isBest }) => {
