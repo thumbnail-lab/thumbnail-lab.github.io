@@ -1,0 +1,24 @@
+# Only docs/ is published. Everything else stays on your machine.
+#
+# On a PUBLIC repo anything you commit is world-readable, and there is no
+# build-output-directory setting to protect you. This file is that protection.
+# Think before removing a line.
+
+# Build inputs: predictions, candidate features, source videos
+inputs/
+
+# Working copies: site/ is the build target, publish/ is the unnamed copy of docs/
+site/
+publish/
+
+# The generator. Carries the picking rules and the model's hazard coefficients.
+# Delete these two lines only if you have decided to open-source the build code.
+scripts/
+build.sh
+
+# Never, under any circumstances
+*.tex
+*.npz
+*.mp4
+
+.DS_Store
