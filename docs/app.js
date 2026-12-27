@@ -11,7 +11,7 @@
   const pct = x => Math.round(x * 100) + '%';
   const pct1 = x => (x * 100).toFixed(1) + '%';
   const COMING_SOON = 0;  // number of "coming soon" placeholder cards after the built videos
-  const COLAB_URL = '';  // Colab notebook for running the pipeline on your own video; card shows "coming soon" while empty
+  const COLAB_URL = 'https://colab.research.google.com/drive/1eg4w2DcFkeff9x0h6D1rn6myyuTpWh-g';  // Colab notebook for running the pipeline on your own video; card shows "coming soon" while empty
 
   D.videos.forEach(vd => {
     vd.nTiles = Math.max(...vd.cands.map(c => c.tile)) + 1;
