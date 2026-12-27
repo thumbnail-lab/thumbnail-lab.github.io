@@ -3,7 +3,7 @@
 Everything needed to rebuild and publish the site **from your own computer**. Nothing here depends on
 the devserver.
 
-Companion site to Yang & Netzer (2026), *Summarize or Tease*.
+Companion site to the paper *Summarize or Tease: How Thumbnails Represent Videos and Shape Viewing Decisions* (under review; author names withheld for blind review).
 
 ## Requirements
 
