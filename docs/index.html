@@ -253,7 +253,7 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
     <div class="how">
       <div><span class="n">1</span><b>Start with a video.</b> Explore one of the videos, or upload your own video.</div>
       <div><span class="n">2</span><b>Choose an objective.</b> Optimize for clicks, watchtime, or joint performance.</div>
-      <div><span class="n">3</span><b>See the recommendation.</b> Compare the global best frame with the creator’s thumbnail and YouTube’s default (middle) frame.</div>
+      <div><span class="n">3</span><b>See the recommendation.</b> Compare the global best frames with the creator’s thumbnail and YouTube’s default (middle) frame.</div>
     </div>
   </div>
 </header>
@@ -302,19 +302,45 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
 <footer>
   <div class="wrap">
     <p>Example videos are shown for research purposes only.</p>
-    <p id="updated">Last updated: December 26, 2026</p>
+    <p id="updated">Updated: December 27, 2026</p>
     <div class="visits" id="visits" hidden></div>
   </div>
 </footer>
 <div class="tip" id="tip"></div>
 <div class="bigtip" id="bigtip"><div class="im"></div></div>
-<script src="data.js?v=69"></script>
+<script src="data.js?v=70"></script>
 <script src="app.js?v=64"></script>
 <script>
-(function () { var s = document.createElement('script'); s.src = 'visits.js?t=' + Date.now();
-  s.onload = function () { var v = window.VISITS, el = document.getElementById('visits'); if (!v || !el) return;
-    el.innerHTML = 'This page has been opened <b>' + Number(v.n).toLocaleString() + '</b> times so far · updated ' + v.updated; el.hidden = false; };
-  document.head.appendChild(s); })();
+// Visit counter (GoatCounter). The old counter read view counts from the Meta artifact that used to host
+// this page; on GitHub Pages there is no such number, so it was frozen at a figure for a different page.
+//
+// Set GC_CODE to your GoatCounter site code, i.e. the "xxx" in https://xxx.goatcounter.com. Leave it
+// empty and the whole feature is inert: nothing is loaded, no request is made, no counter is shown.
+// In GoatCounter: Settings -> "Allow adding visitor counts to the website" must be ticked, otherwise
+// /counter/TOTAL.json returns 403 and the line below simply stays hidden.
+(function () {
+  var GC_CODE = 'thumbnail-lab';
+  if (!GC_CODE) return;
+  var base = 'https://' + GC_CODE + '.goatcounter.com';
+
+  // 1. record this visit
+  var s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', base + '/count');
+  document.head.appendChild(s);
+
+  // 2. show the running total. Any failure (offline, blocked, counts not public) leaves the footer as it
+  // was: the element stays hidden rather than showing a zero or an error.
+  fetch(base + '/counter/TOTAL.json')
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (d) {
+      var el = document.getElementById('visits');
+      if (!el || !d || d.count == null) return;
+      el.innerHTML = 'This page has been opened <b>' + d.count + '</b> times.';
+      el.hidden = false;
+    })
+    .catch(function () { /* no counter shown */ });
+})();
 </script>
 </body>
 </html>
