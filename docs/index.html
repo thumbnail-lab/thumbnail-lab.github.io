@@ -293,7 +293,6 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
 <section class="after" id="result">
   <div class="wrap">
     <h2><span class="step">3</span>See the recommendation</h2>
-    <p class="muted small" style="margin:0">The recommended frame for your objective, compared with the creator’s thumbnail and YouTube’s default. Predicted values are often very close across frames. When a different frame comes within 1% of the top frame’s predicted watchtime, or within 2% of its joint performance while keeping watchtime higher, we show that frame instead of repeating another objective’s pick, and note the gap on its card.</p>
     <div class="verdict" id="verdict"></div>
     <div class="takeaway" id="takeaway"></div>
   </div>
@@ -309,7 +308,7 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
 <div class="tip" id="tip"></div>
 <div class="bigtip" id="bigtip"><div class="im"></div></div>
 <script src="data.js?v=70"></script>
-<script src="app.js?v=64"></script>
+<script src="app.js?v=65"></script>
 <script>
 // Visit counter (GoatCounter). The old counter read view counts from the Meta artifact that used to host
 // this page; on GitHub Pages there is no such number, so it was frozen at a figure for a different page.
@@ -319,7 +318,7 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
 // In GoatCounter: Settings -> "Allow adding visitor counts to the website" must be ticked, otherwise
 // /counter/TOTAL.json returns 403 and the line below simply stays hidden.
 (function () {
-  var GC_CODE = 'thumbnail-lab';
+  var GC_CODE = '';
   if (!GC_CODE) return;
   var base = 'https://' + GC_CODE + '.goatcounter.com';
 

@@ -20,6 +20,10 @@
     vd.actual = vd.cands.find(c => c.key === 'actual_frame');
     vd.yt = vd.cands.find(c => c.key === 'middle_thumbnail_frame');
     vd.sceneCands = vd.cands.filter(c => c.kind === 'scene' && !c.dark);  // near-black frames excluded
+    // Frames shown in the sequence strip. Usually the scene candidates; seq_extra adds a frame for a
+    // caption region the scene detector merged away (Safari's sunset, hidden by a cross-dissolve).
+    // Deliberately a separate list: sceneCands drives the scene count and the best-frame search.
+    vd.stripCands = vd.sceneCands.concat((vd.seq_extra || []).map(k => vd.byK[k]).filter(Boolean));
   });
 
   let v = null, sel = null, w = 1;
@@ -119,7 +123,7 @@
 
   // ---------- frame sequence of the chosen video (stands in for the video itself) ----------
   function drawStrip() {
-    const frames = [...v.sceneCands].sort((a, b) => a.t - b.t);  // near-black frames excluded
+    const frames = [...v.stripCands].sort((a, b) => a.t - b.t);  // near-black frames excluded
     $('#seqTitle').textContent = `${v.title}: a sequence of sampled frames`;
     $('#strip').innerHTML = frames.map(c => `<div class="st" data-k="${c.k}"><div class="im"></div><span class="tt">${mmss(c.t)}</span></div>`).join('');
     $('#strip').scrollLeft = 0;
