@@ -167,15 +167,12 @@ body.chosen .after { display: block; }
 .wnote { font-size: 13px; color: var(--text-muted); grid-column: 1 / -1; }
 .wnote b { color: var(--text-primary); font-weight: 600; }
 @media (max-width: 900px) { .obj { grid-template-columns: 1fr; } }
-.visits { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; background: var(--surface-1); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 13px; color: var(--text-secondary); }
-.visits b { color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
 .pick.upload { cursor: default; border-style: dashed; }
 .pick.upload:hover { transform: none; }
 .pick.upload .thumb { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; background: var(--surface-2); color: var(--text-secondary); font-size: 34px; }
 .pick.upload .thumb small { font-size: 12px; color: var(--text-muted); }
 .pick.upload .go { display: inline-block; margin-top: 10px; background: var(--accent); color: #111; font-weight: 650; font-size: 13px; padding: 7px 14px; border-radius: 999px; text-decoration: none; }
 .pick.upload .go.off { background: var(--surface-3); color: var(--text-muted); pointer-events: none; }
-.visits[hidden] { display: none; }
 tr.row.ref td { color: var(--text-muted); background: rgba(255,255,255,.02); font-style: italic; }
 tr.row.ref td .mini { opacity: .8; }
 .upload { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; margin-top: 16px; padding: 22px 24px; border-radius: var(--r); border: 1px solid rgba(232,197,71,.45); background: linear-gradient(135deg, rgba(232,197,71,.10), rgba(232,197,71,.02) 60%), var(--surface-1); }
@@ -302,44 +299,11 @@ tr.why td { border-bottom: 1px solid #1d1d21; padding-top: 0; }
   <div class="wrap">
     <p>Example videos are shown for research purposes only.</p>
     <p id="updated">Updated: December 27, 2026</p>
-    <div class="visits" id="visits" hidden></div>
   </div>
 </footer>
 <div class="tip" id="tip"></div>
 <div class="bigtip" id="bigtip"><div class="im"></div></div>
-<script src="data.js?v=70"></script>
+<script src="data.js?v=71"></script>
 <script src="app.js?v=65"></script>
-<script>
-// Visit counter (GoatCounter). The old counter read view counts from the Meta artifact that used to host
-// this page; on GitHub Pages there is no such number, so it was frozen at a figure for a different page.
-//
-// Set GC_CODE to your GoatCounter site code, i.e. the "xxx" in https://xxx.goatcounter.com. Leave it
-// empty and the whole feature is inert: nothing is loaded, no request is made, no counter is shown.
-// In GoatCounter: Settings -> "Allow adding visitor counts to the website" must be ticked, otherwise
-// /counter/TOTAL.json returns 403 and the line below simply stays hidden.
-(function () {
-  var GC_CODE = '';
-  if (!GC_CODE) return;
-  var base = 'https://' + GC_CODE + '.goatcounter.com';
-
-  // 1. record this visit
-  var s = document.createElement('script');
-  s.async = true; s.src = 'https://gc.zgo.at/count.js';
-  s.setAttribute('data-goatcounter', base + '/count');
-  document.head.appendChild(s);
-
-  // 2. show the running total. Any failure (offline, blocked, counts not public) leaves the footer as it
-  // was: the element stays hidden rather than showing a zero or an error.
-  fetch(base + '/counter/TOTAL.json')
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-    .then(function (d) {
-      var el = document.getElementById('visits');
-      if (!el || !d || d.count == null) return;
-      el.innerHTML = 'This page has been opened <b>' + d.count + '</b> times.';
-      el.hidden = false;
-    })
-    .catch(function () { /* no counter shown */ });
-})();
-</script>
 </body>
 </html>
