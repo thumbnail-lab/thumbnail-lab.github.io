@@ -4,10 +4,15 @@
   const css = x => getComputedStyle(document.documentElement).getPropertyValue(x).trim();
   const KIND_COL = { stylized: css('--series-1'), platform: css('--series-2'), baseline: css('--series-3'), scene: css('--scene') };
   const KIND_NAME = { stylized: 'Stylized rule (paper)', platform: 'YouTube suggestion', baseline: 'Creator / random', scene: 'Scene frame' };
-  const MLONG = { P: 'Click probability', T: 'Watchtime', J: 'Joint performance' };
+  const MLONG = { P: 'Predicted click probability', T: 'Expected watchtime', J: 'Joint performance' };
   const MSHORT = { P: 'clicks', T: 'watchtime', J: 'joint performance' };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // Frame timestamps truncate rather than round. Fast-cut videos sample two scenes less than a
+  // second apart; rounding made both land on the same m:ss and look like a repeated frame
+  // (Ha Long Bay had four such pairs). Truncating separates every pair in every video, and it
+  // reads correctly anyway: a frame 50.7 s in is at 0:50. mmss (rounding) still formats durations.
+  const tsec = c => { const s = Math.max(0, Math.floor(c.t)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const pct = x => Math.round(x * 100) + '%';
   const pct1 = x => (x * 100).toFixed(1) + '%';
   const COMING_SOON = 0;  // number of "coming soon" placeholder cards after the built videos
@@ -47,15 +52,20 @@
   }
   const candBg = (node, c, vd = v) => sprite(node, `img/${vd.fb}_cands.jpg`, c.tile, vd.cand_cols, vd.nTiles);
     const sceneOf = t => v.scenes.find(s => t >= s.start - 1e-6 && t < s.end + 1e-6) || v.scenes[v.scenes.length - 1];
-  const descOf = c => c.desc || sceneOf(c.t).desc || '';
+  // desc === '' means build_site.py's DESC_SUPPRESS deliberately blanked it because the scene
+  // description does not match the frame shown; '' must stay empty rather than fall back.
+  const descOf = c => (c.desc === '' ? '' : (c.desc || sceneOf(c.t).desc || ''));
   const shortDesc = s => { s = s.split(/,|\. /)[0].replace(/\.$/, ''); return s.charAt(0).toLowerCase() + s.slice(1); };
 
   function rel(a, b) { const r = a / b - 1; if (Math.abs(r) < 0.005) return '<span class="d flat">0%</span>'; return `<span class="d ${r > 0 ? 'up' : 'down'}">${r > 0 ? '+' : '−'}${Math.abs(r * 100).toFixed(0)}%</span>`; }
   function diff(a, b) { const d = a - b; const cls = d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}</span>`; }
+  // Click probability is a probability, so its change is shown in percentage points; joint
+  // performance is an index, so its change is shown as a relative percentage.
+  function pp(a, b) { const d = (a - b) * 100; const cls = d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} pp</span>`; }
   const show = {
-    P: (x, r) => ({ v: pct1(x.P), x: '', d: r ? rel(x.P, r.P) : '' }),
+    P: (x, r) => ({ v: pct1(x.P), x: '', d: r ? pp(x.P, r.P) : '' }),
     T: (x, r) => ({ v: x.T.toFixed(2), x: 'periods watched', d: r ? diff(x.T, r.T) : '' }),
-    J: (x, r) => ({ v: x.J.toFixed(2), x: 'watchtime weighted by click probability', d: r ? rel(x.J, r.J) : '' }),
+    J: (x, r) => ({ v: x.J.toFixed(2), x: '', d: r ? rel(x.J, r.J) : '' }),
   };
   const metricBlock = (x, r) => ['P', 'T', 'J'].map(m => { const s = show[m](x, r);
     return `<div class="metric"><div class="k">${MLONG[m]}</div><div><span class="v">${s.v}</span>${s.d}</div>${s.x ? `<div class="x">${s.x}</div>` : ''}</div>`; }).join('');
@@ -66,8 +76,7 @@
     const b = document.createElement('button');
     b.className = 'pick'; b.setAttribute('role', 'radio');
     b.innerHTML = `<div class="thumb"><span class="ts">${mmss(vd.dur)}</span></div>
-      <div><div class="t">${esc(vd.title)}</div>
-      <div class="m">${mmss(vd.dur)} · ${vd.sceneCands.length} scenes</div></div>`;
+      <div><div class="t">${esc(vd.title)}</div></div>`;
     { const th = b.querySelector('.thumb');   // card image: the frame that maximizes joint performance, full resolution
       th.style.backgroundImage = `url(img/${vd.fb}_cover.jpg?t=${vd.cover_t})`; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; }
     b.onclick = () => setVideo(i, true);
@@ -97,7 +106,7 @@
     document.querySelectorAll('.pick:not(.soon)').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-checked', j === i); });
     document.body.classList.add('chosen');
     history.replaceState(null, '', '#v=' + (i + 1));
-    $('#optNote').textContent = `${v.title}: the model considers one frame from each of the video’s ${v.sceneCands.length} scenes and predicts how each would perform as the thumbnail. Choose an objective.`;
+    $('#optNote').textContent = `${v.title}: the model considers one frame from each of the video’s scenes and predicts how each would perform as the thumbnail. Choose an objective.`;
     update(); select(v.actual);
     if (scroll) $('#optimize').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -125,7 +134,7 @@
   function drawStrip() {
     const frames = [...v.stripCands].sort((a, b) => a.t - b.t);  // near-black frames excluded
     $('#seqTitle').textContent = `${v.title}: a sequence of sampled frames`;
-    $('#strip').innerHTML = frames.map(c => `<div class="st" data-k="${c.k}"><div class="im"></div><span class="tt">${mmss(c.t)}</span></div>`).join('');
+    $('#strip').innerHTML = frames.map(c => `<div class="st" data-k="${c.k}"><div class="im"></div><span class="tt">${tsec(c)}</span></div>`).join('');
     $('#strip').scrollLeft = 0;
     const big = $('#bigtip');
     $('#strip').querySelectorAll('.st').forEach(el => { const c = v.byK[el.dataset.k]; candBg(el.querySelector('.im'), c);
@@ -140,22 +149,26 @@
     const cards = [
       { c: v.actual, tag: 'Creator’s thumbnail', sub: 'What viewers saw on YouTube' },
       { c: v.yt, tag: 'YouTube’s default (middle frame)', sub: 'Suggested by YouTube’s thumbnail generator' },
-      { c: best, tag: (PRESET_M(w) && (v.near || {})[PRESET_M(w)]) ? `★ Recommended for ${goalName()}` : `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
+      { c: best, tag: `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
     ];
+    // Each frame is its own card holding its own metrics. "Why this frame?" comes AFTER the
+    // metrics on the best card, so the three metric stacks still start at the same height and
+    // stay readable across the row; the grid stretches all three cards to equal height.
+    const A = v.actual;
     const el = $('#verdict'); el.style.setProperty('--n', cards.length); el.innerHTML = '';
     cards.forEach(({ c, tag, sub, best: isBest }) => {
       const b = document.createElement('button'); b.className = 'vcard'; b.dataset.k = c.k;
-      b.innerHTML = `<div class="thumb"><span class="ts">${mmss(c.t)}</span></div>
-        <div class="tag ${isBest ? 'best' : ''}">${tag}</div><div class="sub">${esc(sub)}</div>${isBest ? whyBlock() : ''}
-        ${metricBlock(c, c === v.actual ? null : v.actual)}`;
+      b.innerHTML = `<div class="thumb"><span class="ts">${tsec(c)}</span></div>
+        <div class="tag ${isBest ? 'best' : ''}">${tag}</div><div class="sub">${esc(sub)}</div>
+        ${metricBlock(c, c === A ? null : A)}${isBest ? whyBlock() : ''}`;
       candBg(b.querySelector('.thumb'), c);
       b.onclick = () => inspect(c);
       el.appendChild(b);
     });
-    const A = v.actual, g = best;
+    const g = best;
     $('#takeaway').innerHTML = g.k === A.k || Math.abs(g.t - A.t) < 0.2
       ? `Optimizing for ${goalName()}, the model keeps the creator’s frame.`
-      : `Optimizing for ${goalName()}, the model picks the frame at <b>${mmss(g.t)}</b>. Compared with the creator’s thumbnail, predicted clicks go from <b>${pct(A.P)}</b> to <b>${pct(g.P)}</b>, watchtime from <b>${A.T.toFixed(2)}</b> to <b>${g.T.toFixed(2)}</b> periods, and joint performance from <b>${A.J.toFixed(2)}</b> to <b>${g.J.toFixed(2)}</b> (${rel(g.J, A.J).replace(/<[^>]+>/g, '')}). Differences on the cards are relative to the creator’s thumbnail.`;
+      : `Optimizing for ${goalName()}, the model picks the frame at <b>${tsec(g)}</b>. Compared with the creator’s thumbnail, predicted clicks go from <b>${pct(A.P)}</b> to <b>${pct(g.P)}</b>, watchtime from <b>${A.T.toFixed(2)}</b> to <b>${g.T.toFixed(2)}</b> periods, and joint performance from <b>${A.J.toFixed(2)}</b> to <b>${g.J.toFixed(2)}</b> (${rel(g.J, A.J).replace(/<[^>]+>/g, '')}). Differences on the cards are measured against the creator’s thumbnail.`;
   }
 
 
