@@ -57,11 +57,15 @@
   const descOf = c => (c.desc === '' ? '' : (c.desc || sceneOf(c.t).desc || ''));
   const shortDesc = s => { s = s.split(/,|\. /)[0].replace(/\.$/, ''); return s.charAt(0).toLowerCase() + s.slice(1); };
 
-  function rel(a, b) { const r = a / b - 1; if (Math.abs(r) < 0.005) return '<span class="d flat">0%</span>'; return `<span class="d ${r > 0 ? 'up' : 'down'}">${r > 0 ? '+' : '−'}${Math.abs(r * 100).toFixed(0)}%</span>`; }
-  function diff(a, b) { const d = a - b; const cls = d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}</span>`; }
+  // Deltas are computed from the rounded values the page actually prints, not from the raw
+  // predictions, so the arithmetic on screen is self-consistent: 32.4% - 29.1% reads +3.3 pp.
+  const r2 = x => Number(x.toFixed(2));              // as printed for watchtime / joint
+  const r1p = x => Number((x * 100).toFixed(1));     // as printed for click probability
+  function rel(a, b) { const r = r2(a) / r2(b) - 1; if (Math.abs(r) < 0.005) return '<span class="d flat">0%</span>'; return `<span class="d ${r > 0 ? 'up' : 'down'}">${r > 0 ? '+' : '−'}${Math.abs(r * 100).toFixed(0)}%</span>`; }
+  function diff(a, b) { const d = r2(a) - r2(b); const cls = d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}</span>`; }
   // Click probability is a probability, so its change is shown in percentage points; joint
   // performance is an index, so its change is shown as a relative percentage.
-  function pp(a, b) { const d = (a - b) * 100; const cls = d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} pp</span>`; }
+  function pp(a, b) { const d = r1p(a) - r1p(b); const cls = d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat'; return `<span class="d ${cls}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} pp</span>`; }
   const show = {
     P: (x, r) => ({ v: pct1(x.P), x: '', d: r ? pp(x.P, r.P) : '' }),
     T: (x, r) => ({ v: x.T.toFixed(2), x: 'periods watched', d: r ? diff(x.T, r.T) : '' }),
@@ -148,7 +152,7 @@
   function drawVerdict(best) {
     const cards = [
       { c: v.actual, tag: 'Creator’s thumbnail', sub: 'What viewers saw on YouTube' },
-      { c: v.yt, tag: 'YouTube’s default (middle frame)', sub: 'Suggested by YouTube’s thumbnail generator' },
+      { c: v.yt, tag: 'YouTube-generated thumbnail', sub: 'The middle of three thumbnail options suggested by YouTube.' },
       { c: best, tag: `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
     ];
     // Each frame is its own card holding its own metrics. "Why this frame?" comes AFTER the
@@ -168,7 +172,7 @@
     const g = best;
     $('#takeaway').innerHTML = g.k === A.k || Math.abs(g.t - A.t) < 0.2
       ? `Optimizing for ${goalName()}, the model keeps the creator’s frame.`
-      : `Optimizing for ${goalName()}, the model picks the frame at <b>${tsec(g)}</b>. Compared with the creator’s thumbnail, predicted clicks go from <b>${pct(A.P)}</b> to <b>${pct(g.P)}</b>, watchtime from <b>${A.T.toFixed(2)}</b> to <b>${g.T.toFixed(2)}</b> periods, and joint performance from <b>${A.J.toFixed(2)}</b> to <b>${g.J.toFixed(2)}</b> (${rel(g.J, A.J).replace(/<[^>]+>/g, '')}). Differences on the cards are measured against the creator’s thumbnail.`;
+      : `Optimizing for ${goalName()}, the model picks the frame at <b>${tsec(g)}</b>. Compared with the creator’s thumbnail, predicted clicks go from <b>${pct1(A.P)}</b> to <b>${pct1(g.P)}</b>, watchtime from <b>${A.T.toFixed(2)}</b> to <b>${g.T.toFixed(2)}</b> periods, and joint performance from <b>${A.J.toFixed(2)}</b> to <b>${g.J.toFixed(2)}</b> (${rel(g.J, A.J).replace(/<[^>]+>/g, '')}). Differences on the cards are measured against the creator’s thumbnail.`;
   }
 
 
