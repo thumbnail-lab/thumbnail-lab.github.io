@@ -128,8 +128,8 @@
   function update() {
     document.querySelectorAll('#objSeg button').forEach(b => b.classList.toggle('on', +b.dataset.w === w));
     $('#wNote').innerHTML = w === 1 ? 'The model scores each frame by <b>click probability</b>: the chance a viewer clicks the video.'
-      : w === 0 ? 'The model scores each frame by <b>watchtime</b>: how long a viewer who clicks keeps watching.'
-      : 'The model scores each frame by <b>joint performance</b>: the expected watchtime weighted by the probability of clicking.';
+      : w === 0 ? 'The model scores each frame by <b>watchtime</b>: how long a viewer who clicks keeps watching, in periods of 10% of the video.'
+      : 'The model scores each frame by <b>joint performance</b>: the expected watchtime weighted by the probability of clicking.<br>It is computed for each viewer and then averaged.';
     const best = pick();
     drawVerdict(best); if (sel) select(sel);
   }
@@ -153,7 +153,7 @@
     const cards = [
       { c: v.actual, tag: 'Creator’s thumbnail', sub: 'What viewers saw on YouTube' },
       { c: v.yt, tag: 'YouTube-generated thumbnail', sub: 'The middle of three thumbnail options suggested by YouTube.' },
-      { c: best, tag: `★ Global best for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
+      { c: best, tag: `★ Best sampled frame for ${w === 1 ? 'clicks' : w === 0 ? 'watchtime' : w === 0.5 ? 'joint performance' : 'your weights'}`, sub: descOf(best), best: true },
     ];
     // Each frame is its own card holding its own metrics. "Why this frame?" comes AFTER the
     // metrics on the best card, so the three metric stacks still start at the same height and
